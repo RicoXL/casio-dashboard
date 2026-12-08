@@ -11,7 +11,9 @@ module.exports = async function handler(req, res) {
     '&longitude=' + lon +
     '&current_weather=true' +
     '&hourly=apparent_temperature,relativehumidity_2m' +
-    '&timezone=America%2FArgentina%2FBuenos_Aires' +
+    '&timezone=Asia%2FTokyo' +
+'&temperature_unit=fahrenheit' +
+'&wind_speed_unit=mph' +
     '&forecast_days=1';
 
   try {
