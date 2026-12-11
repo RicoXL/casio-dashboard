@@ -174,6 +174,7 @@ body.sunset{
 </head>
 
 <body>
+<div id="weather-effects"></div>
 <div class="wrap">
 
   <div class="top">
@@ -288,7 +289,131 @@ function tile(label,value,sub){
     '<div class="sub">'+sub+'</div>'+
     '</div>';
 }
+var activeEffect='';
 
+function animateWeather(d){
+
+  var c=d.current;
+  var fx=el('weather-effects');
+  var code=c.weather_code;
+  var mode='sunny';
+
+  if(code>=71&&code<=77||code===85||code===86){
+    mode='snow';
+  }else if(code>=51){
+    mode='rain';
+  }else if(!c.is_day){
+    mode='night';
+  }else if(code>=2){
+    mode='cloudy';
+  }
+
+  var now=japan();
+  var minutes=now.getUTCHours()*60+now.getUTCMinutes();
+
+  function mins(s){
+    return Number(s.substr(11,2))*60+
+      Number(s.substr(14,2));
+  }
+
+  var rise=mins(d.daily.sunrise[0]);
+  var set=mins(d.daily.sunset[0]);
+
+  if(code<=2&&
+    (Math.abs(minutes-rise)<25||
+     Math.abs(minutes-set)<25)){
+    mode='sunset';
+    document.body.className='sunset';
+  }
+
+  if(mode===activeEffect)return;
+
+  activeEffect=mode;
+  fx.innerHTML='';
+
+  function particle(css){
+    var p=document.createElement('div');
+    p.className='particle';
+    p.style.cssText=css;
+    fx.appendChild(p);
+  }
+
+  var i;
+
+  if(mode==='sunny'||mode==='sunset'){
+
+    particle(
+      'right:12%;top:10%;width:85px;height:85px;'+
+      'border-radius:50%;background:#fff0ad;'+
+      'box-shadow:0 0 55px 25px rgba(255,220,130,.3);'+
+      '-webkit-animation:glow 7s infinite;'
+    );
+
+  }
+
+  if(mode==='cloudy'||mode==='sunny'||mode==='sunset'){
+
+    for(i=0;i<4;i++){
+
+      particle(
+        'top:'+(10+i*17)+'%;left:0;'+
+        'width:200px;height:45px;'+
+        'border-radius:50%;'+
+        'background:rgba(255,255,255,.12);'+
+        'box-shadow:0 0 25px 15px rgba(255,255,255,.08);'+
+        '-webkit-animation:cloudMove '+(45+i*15)+'s linear infinite;'+
+        '-webkit-animation-delay:-'+(i*19)+'s;'
+      );
+
+    }
+
+  }
+
+  if(mode==='night'){
+
+    particle(
+      'right:12%;top:12%;width:45px;height:45px;'+
+      'border-radius:50%;box-shadow:-12px 7px 0 #eeeec9;'
+    );
+
+    for(i=0;i<25;i++){
+
+      particle(
+        'left:'+(Math.random()*100)+'%;'+
+        'top:'+(Math.random()*100)+'%;'+
+        'width:2px;height:2px;background:white;'+
+        'border-radius:50%;'+
+        '-webkit-animation:twinkle '+(3+i%5)+'s infinite;'+
+        '-webkit-animation-delay:-'+(i%5)+'s;'
+      );
+
+    }
+
+  }
+
+  if(mode==='rain'||mode==='snow'){
+
+    for(i=0;i<24;i++){
+
+      var snow=mode==='snow';
+
+      particle(
+        'left:'+(Math.random()*100)+'%;top:0;'+
+        'width:'+(snow?4:1)+'px;'+
+        'height:'+(snow?4:22)+'px;'+
+        'background:rgba(255,255,255,.35);'+
+        'border-radius:4px;'+
+        '-webkit-animation:'+
+        (snow?'snowFall':'rainFall')+' '+
+        (snow?6+i%5:1+i%5*.2)+'s linear infinite;'+
+        '-webkit-animation-delay:-'+(i*.3)+'s;'
+      );
+
+    }
+
+  }
+
+}
 function render(d){
 
   var c=d.current;
@@ -429,7 +554,7 @@ function render(d){
 
   el('status').textContent=
     'Updated '+el('clock').textContent;
-}
+}animateWeather(d);
 
 function load(){
 
