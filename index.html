@@ -121,6 +121,54 @@ body.rain{
   .panel{padding:10px 13px;margin-bottom:10px}
   .day{height:35px}
   .tile{min-height:76px}
+}#weather-effects{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:0;
+}
+
+.wrap{
+  position:relative;
+  z-index:1;
+}
+
+body.sunset{
+  background:linear-gradient(155deg,#303664,#a96882,#e8ae82);
+}
+
+.particle{
+  position:absolute;
+  pointer-events:none;
+}
+
+@-webkit-keyframes cloudMove{
+  from{-webkit-transform:translateX(-220px)}
+  to{-webkit-transform:translateX(120vw)}
+}
+
+@-webkit-keyframes rainFall{
+  from{-webkit-transform:translateY(-50px) rotate(12deg)}
+  to{-webkit-transform:translateY(110vh) rotate(12deg)}
+}
+
+@-webkit-keyframes snowFall{
+  from{-webkit-transform:translate(0,-30px)}
+  to{-webkit-transform:translate(40px,110vh)}
+}
+
+@-webkit-keyframes twinkle{
+  0%,100%{opacity:.2}
+  50%{opacity:1}
+}
+
+@-webkit-keyframes glow{
+  0%,100%{opacity:.65}
+  50%{opacity:1}
 }
 </style>
 </head>
