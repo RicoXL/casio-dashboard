@@ -121,60 +121,11 @@ body.rain{
   .panel{padding:10px 13px;margin-bottom:10px}
   .day{height:35px}
   .tile{min-height:76px}
-}#weather-effects{
-  position:fixed;
-  top:0;
-  left:0;
-  width:100%;
-  height:100%;
-  overflow:hidden;
-  pointer-events:none;
-  z-index:0;
-}
-
-.wrap{
-  position:relative;
-  z-index:1;
-}
-
-body.sunset{
-  background:linear-gradient(155deg,#303664,#a96882,#e8ae82);
-}
-
-.particle{
-  position:absolute;
-  pointer-events:none;
-}
-
-@-webkit-keyframes cloudMove{
-  from{-webkit-transform:translateX(-220px)}
-  to{-webkit-transform:translateX(120vw)}
-}
-
-@-webkit-keyframes rainFall{
-  from{-webkit-transform:translateY(-50px) rotate(12deg)}
-  to{-webkit-transform:translateY(110vh) rotate(12deg)}
-}
-
-@-webkit-keyframes snowFall{
-  from{-webkit-transform:translate(0,-30px)}
-  to{-webkit-transform:translate(40px,110vh)}
-}
-
-@-webkit-keyframes twinkle{
-  0%,100%{opacity:.2}
-  50%{opacity:1}
-}
-
-@-webkit-keyframes glow{
-  0%,100%{opacity:.65}
-  50%{opacity:1}
 }
 </style>
 </head>
 
 <body>
-<div id="weather-effects"></div>
 <div class="wrap">
 
   <div class="top">
@@ -289,131 +240,7 @@ function tile(label,value,sub){
     '<div class="sub">'+sub+'</div>'+
     '</div>';
 }
-var activeEffect='';
 
-function animateWeather(d){
-
-  var c=d.current;
-  var fx=el('weather-effects');
-  var code=c.weather_code;
-  var mode='sunny';
-
-  if(code>=71&&code<=77||code===85||code===86){
-    mode='snow';
-  }else if(code>=51){
-    mode='rain';
-  }else if(!c.is_day){
-    mode='night';
-  }else if(code>=2){
-    mode='cloudy';
-  }
-
-  var now=japan();
-  var minutes=now.getUTCHours()*60+now.getUTCMinutes();
-
-  function mins(s){
-    return Number(s.substr(11,2))*60+
-      Number(s.substr(14,2));
-  }
-
-  var rise=mins(d.daily.sunrise[0]);
-  var set=mins(d.daily.sunset[0]);
-
-  if(code<=2&&
-    (Math.abs(minutes-rise)<25||
-     Math.abs(minutes-set)<25)){
-    mode='sunset';
-    document.body.className='sunset';
-  }
-
-  if(mode===activeEffect)return;
-
-  activeEffect=mode;
-  fx.innerHTML='';
-
-  function particle(css){
-    var p=document.createElement('div');
-    p.className='particle';
-    p.style.cssText=css;
-    fx.appendChild(p);
-  }
-
-  var i;
-
-  if(mode==='sunny'||mode==='sunset'){
-
-    particle(
-      'right:12%;top:10%;width:85px;height:85px;'+
-      'border-radius:50%;background:#fff0ad;'+
-      'box-shadow:0 0 55px 25px rgba(255,220,130,.3);'+
-      '-webkit-animation:glow 7s infinite;'
-    );
-
-  }
-
-  if(mode==='cloudy'||mode==='sunny'||mode==='sunset'){
-
-    for(i=0;i<4;i++){
-
-      particle(
-        'top:'+(10+i*17)+'%;left:0;'+
-        'width:200px;height:45px;'+
-        'border-radius:50%;'+
-        'background:rgba(255,255,255,.12);'+
-        'box-shadow:0 0 25px 15px rgba(255,255,255,.08);'+
-        '-webkit-animation:cloudMove '+(45+i*15)+'s linear infinite;'+
-        '-webkit-animation-delay:-'+(i*19)+'s;'
-      );
-
-    }
-
-  }
-
-  if(mode==='night'){
-
-    particle(
-      'right:12%;top:12%;width:45px;height:45px;'+
-      'border-radius:50%;box-shadow:-12px 7px 0 #eeeec9;'
-    );
-
-    for(i=0;i<25;i++){
-
-      particle(
-        'left:'+(Math.random()*100)+'%;'+
-        'top:'+(Math.random()*100)+'%;'+
-        'width:2px;height:2px;background:white;'+
-        'border-radius:50%;'+
-        '-webkit-animation:twinkle '+(3+i%5)+'s infinite;'+
-        '-webkit-animation-delay:-'+(i%5)+'s;'
-      );
-
-    }
-
-  }
-
-  if(mode==='rain'||mode==='snow'){
-
-    for(i=0;i<24;i++){
-
-      var snow=mode==='snow';
-
-      particle(
-        'left:'+(Math.random()*100)+'%;top:0;'+
-        'width:'+(snow?4:1)+'px;'+
-        'height:'+(snow?4:22)+'px;'+
-        'background:rgba(255,255,255,.35);'+
-        'border-radius:4px;'+
-        '-webkit-animation:'+
-        (snow?'snowFall':'rainFall')+' '+
-        (snow?6+i%5:1+i%5*.2)+'s linear infinite;'+
-        '-webkit-animation-delay:-'+(i*.3)+'s;'
-      );
-
-    }
-
-  }
-
-}
 function render(d){
 
   var c=d.current;
@@ -554,7 +381,7 @@ function render(d){
 
   el('status').textContent=
     'Updated '+el('clock').textContent;
-}animateWeather(d);
+}
 
 function load(){
 
